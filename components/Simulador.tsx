@@ -4,12 +4,10 @@ import { useMemo, useState } from "react";
 import EnlaceWhatsApp from "@/components/EnlaceWhatsApp";
 import PanelServicio from "@/components/PanelServicio";
 import { formatARS } from "@/lib/formato";
-
-const TASA_MENSUAL = 0.2;
-const CUOTAS_MAX = 10;
+import { MARCA, MENSAJES_WHATSAPP } from "@/lib/marca";
 
 function calcularPrestamo(monto: number, cuotas: number) {
-  const interesTotal = monto * TASA_MENSUAL * cuotas;
+  const interesTotal = monto * MARCA.tasaMensual * cuotas;
   const total = monto + interesTotal;
   const cuota = total / cuotas;
 
@@ -27,27 +25,22 @@ export default function Simulador() {
   const monto = Number(montoTexto.replace(/\D/g, "")) || 0;
   const resultado = useMemo(() => calcularPrestamo(monto, cuotas), [monto, cuotas]);
 
-  const handleMontoChange = (valor: string) => {
-    setMontoTexto(valor.replace(/\D/g, ""));
-  };
-
-  const mensajeWhatsApp = [
-    "Hola, deseo solicitar un préstamo.",
-    "",
+  const detalle = [
     `Monto: ${formatARS(monto)}`,
     `Cuotas: ${cuotas}`,
     `Cuota mensual: ${formatARS(resultado.cuota)}`,
     `Intereses: ${formatARS(resultado.interesTotal)}`,
     `Total a devolver: ${formatARS(resultado.total)}`,
+    `Tasa de ejemplo: ${MARCA.tasaMensual * 100}% mensual`,
   ].join("\n");
 
-  const progreso = ((cuotas - 1) / (CUOTAS_MAX - 1)) * 100;
+  const progreso = ((cuotas - 1) / (MARCA.cuotasMax - 1)) * 100;
 
   return (
     <PanelServicio
       etiqueta="Préstamos"
       titulo="Simulación de préstamo"
-      descripcion={`Operatoria en pesos argentinos. Interés mensual del ${TASA_MENSUAL * 100}%. La simulación es orientativa.`}
+      descripcion={`En pesos. Ejemplo con ${MARCA.tasaMensual * 100}% mensual, hasta ${MARCA.cuotasMax} cuotas.`}
     >
       <form className="space-y-7" onSubmit={(event) => event.preventDefault()}>
         <label className="block">
@@ -62,9 +55,9 @@ export default function Simulador() {
               type="text"
               inputMode="numeric"
               value={montoTexto ? agruparMiles(montoTexto) : ""}
-              onChange={(event) => handleMontoChange(event.target.value)}
+              onChange={(event) => setMontoTexto(event.target.value.replace(/\D/g, ""))}
               placeholder="100.000"
-              className="w-full border border-white/10 bg-black/25 py-3.5 pl-8 pr-16 text-lg tracking-wide text-white outline-none transition placeholder:text-slate-600 focus:border-[#c6a15b]/40"
+              className="w-full border border-white/10 bg-black/25 py-3.5 pl-8 pr-16 text-lg tracking-wide text-white outline-none transition placeholder:text-slate-600 focus:border-[var(--gold)]/40"
             />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[0.18em] text-slate-500">
               ARS
@@ -84,17 +77,17 @@ export default function Simulador() {
           <input
             type="range"
             min={1}
-            max={CUOTAS_MAX}
+            max={MARCA.cuotasMax}
             value={cuotas}
             onChange={(event) => setCuotas(Number(event.target.value))}
             className="simulador-rango w-full"
             style={{
-              background: `linear-gradient(to right, #c6a15b ${progreso}%, rgba(255,255,255,0.12) ${progreso}%)`,
+              background: `linear-gradient(to right, var(--gold) ${progreso}%, rgba(255,255,255,0.12) ${progreso}%)`,
             }}
           />
           <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-slate-500">
             <span>1</span>
-            <span>10</span>
+            <span>{MARCA.cuotasMax}</span>
           </div>
         </label>
       </form>
@@ -104,7 +97,7 @@ export default function Simulador() {
           <div className="mt-8 border border-white/10">
             <div className="px-5 py-5">
               <p className="text-[10px] uppercase tracking-[0.22em] text-slate-500">
-                Cuota mensual
+                Cuota mensual de ejemplo
               </p>
               <p className="font-display mt-1 text-[2rem] font-medium tracking-tight text-white">
                 {formatARS(resultado.cuota)}
@@ -112,8 +105,12 @@ export default function Simulador() {
             </div>
             <div className="space-y-2 border-t border-white/10 bg-black/20 px-5 py-4 text-sm">
               <div className="flex justify-between gap-4">
+                <span className="text-slate-500">Capital</span>
+                <span className="tabular-nums text-slate-200">{formatARS(monto)}</span>
+              </div>
+              <div className="flex justify-between gap-4">
                 <span className="text-slate-500">
-                  Intereses ({cuotas} × {TASA_MENSUAL * 100}%)
+                  Intereses ({cuotas} × {MARCA.tasaMensual * 100}%)
                 </span>
                 <span className="tabular-nums text-slate-200">
                   {formatARS(resultado.interesTotal)}
@@ -128,7 +125,12 @@ export default function Simulador() {
             </div>
           </div>
 
-          <EnlaceWhatsApp mensaje={mensajeWhatsApp} className="mt-6 w-full">
+          <p className="mt-4 text-xs leading-relaxed text-slate-500">
+            Esta simulación es un ejemplo, no una oferta. La tasa, el plazo y el
+            monto se confirman después de evaluar el caso.
+          </p>
+
+          <EnlaceWhatsApp mensaje={MENSAJES_WHATSAPP.prestamo(detalle)} className="mt-5 w-full">
             Solicitar evaluación
           </EnlaceWhatsApp>
         </>

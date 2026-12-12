@@ -4,11 +4,24 @@ import { useEffect, useState } from "react";
 import EnlaceWhatsApp from "@/components/EnlaceWhatsApp";
 import PanelServicio from "@/components/PanelServicio";
 import { formatARS } from "@/lib/formato";
+import { MENSAJES_WHATSAPP } from "@/lib/marca";
 
 type DolarBlue = {
   venta: number;
   compra: number;
+  fechaActualizacion?: string;
 };
+
+function horaReferencia(iso?: string) {
+  if (!iso) return null;
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return null;
+  const dd = String(fecha.getDate()).padStart(2, "0");
+  const mm = String(fecha.getMonth() + 1).padStart(2, "0");
+  const hh = String(fecha.getHours()).padStart(2, "0");
+  const min = String(fecha.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm} ${hh}:${min}`;
+}
 
 export default function CambioUSD() {
   const [dolar, setDolar] = useState<DolarBlue | null>(null);
@@ -22,17 +35,18 @@ export default function CambioUSD() {
       })
       .then(setDolar)
       .catch(() =>
-        setError("No fue posible obtener la cotización. Intente nuevamente en unos minutos."),
+        setError("No pudimos cargar la cotización. Probá de nuevo en unos minutos."),
       );
   }, []);
 
   const spread = dolar ? dolar.venta - dolar.compra : 0;
+  const actualizado = horaReferencia(dolar?.fechaActualizacion);
 
   return (
     <PanelServicio
       etiqueta="Cotización"
       titulo="Dólar blue"
-      descripcion="Valores de referencia para consulta. La operación se confirma al momento de la atención."
+      descripcion="Referencia para consultar. El valor se cierra al momento de la operación."
     >
       {error && (
         <p className="border border-white/10 bg-black/25 px-4 py-4 text-center text-sm text-slate-300">
@@ -63,14 +77,18 @@ export default function CambioUSD() {
               </p>
             </div>
           </div>
-          <p className="text-center text-[11px] uppercase tracking-[0.16em] text-slate-500">
-            Diferencia {formatARS(spread)} · referencia no vinculante
+          <p className="text-center text-xs text-slate-500">
+            Diferencia {formatARS(spread)}
+            {actualizado ? ` · actualizado ${actualizado}` : ""} · no es una cotización cerrada
           </p>
           <EnlaceWhatsApp
-            mensaje={`Hola, deseo consultar una operación de cambio. Referencia venta ${formatARS(dolar.venta)} y compra ${formatARS(dolar.compra)}.`}
+            variante="texto"
             className="w-full"
+            mensaje={MENSAJES_WHATSAPP.cambio(
+              `Referencia venta ${formatARS(dolar.venta)} y compra ${formatARS(dolar.compra)}.`,
+            )}
           >
-            Consultar operación
+            Consultar esta referencia
           </EnlaceWhatsApp>
         </div>
       )}

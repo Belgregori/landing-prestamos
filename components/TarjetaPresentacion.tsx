@@ -4,20 +4,16 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
 import { useRef, type MouseEvent } from "react";
 import Marca from "@/components/Marca";
+import { MARCA, SERVICIOS } from "@/lib/marca";
 
-const MAX_TILT = 18;
+const MAX_TILT = 12;
 const springConfig = { stiffness: 260, damping: 22, mass: 0.6 };
-
-const servicios = [
-  "Préstamos Personales",
-  "Cotización de Monedas",
-  "Asesoramiento",
-];
 
 function ChipIcon() {
   return (
@@ -36,12 +32,14 @@ function ChipIcon() {
 
 export default function TarjetaPresentacion() {
   const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const tilt = prefersReducedMotion ? 0 : MAX_TILT;
 
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
-  const rotateXRaw = useTransform(mouseY, [0, 1], [MAX_TILT, -MAX_TILT]);
-  const rotateYRaw = useTransform(mouseX, [0, 1], [-MAX_TILT, MAX_TILT]);
+  const rotateXRaw = useTransform(mouseY, [0, 1], [tilt, -tilt]);
+  const rotateYRaw = useTransform(mouseX, [0, 1], [-tilt, tilt]);
 
   const rotateX = useSpring(rotateXRaw, springConfig);
   const rotateY = useSpring(rotateYRaw, springConfig);
@@ -96,21 +94,21 @@ export default function TarjetaPresentacion() {
 
           <div className="space-y-4">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#c6a15b]/85">
-                Premium Finance
+              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--gold)]/85">
+                {MARCA.nombre}
               </p>
               <h2 className="font-display mt-1 text-[1.85rem] font-medium tracking-tight text-white sm:text-[2rem]">
-                Soluciones Financieras
+                {MARCA.subtitulo}
               </h2>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {servicios.map((servicio) => (
+              {SERVICIOS.map((servicio) => (
                 <span
-                  key={servicio}
+                  key={servicio.id}
                   className="border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-slate-300/90"
                 >
-                  {servicio}
+                  {servicio.etiqueta}
                 </span>
               ))}
             </div>
@@ -118,7 +116,7 @@ export default function TarjetaPresentacion() {
 
           <div className="flex items-end justify-between">
             <p className="text-[10px] uppercase tracking-[0.22em] text-slate-500">
-              Confianza · Claridad · Resultados
+              {MARCA.lema}
             </p>
             <svg viewBox="0 0 48 24" className="h-6 w-12 text-white/20" aria-hidden>
               <path

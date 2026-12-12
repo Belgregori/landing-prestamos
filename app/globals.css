@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #05070e;
+  --navy: #05070e;
+  --background: var(--navy);
   --foreground: #e8edf5;
+  --ink: #e8edf5;
   --gold: #c6a15b;
 }
 
@@ -15,6 +17,14 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+#prestamos,
+#cotizacion,
+#asesoramiento,
+#contacto,
+#inicio {
+  scroll-margin-top: 1.5rem;
 }
 
 body {

@@ -15,9 +15,9 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Premium Finance — Soluciones Financieras",
+  title: "Premium Finance — Soluciones financieras",
   description:
-    "Préstamos personales, cotización de monedas y asesoramiento. Atención directa al 351 590-6607.",
+    "Préstamos, cotización y asesoramiento en Córdoba. Condiciones a la vista. WhatsApp 351 590-6607.",
 };
 
 export default function RootLayout({
